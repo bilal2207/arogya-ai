@@ -1,0 +1,50 @@
+// This is your Prisma schema file
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model HealthCall {
+  id              String           @id @default(uuid())
+  patientName     String?
+  chiefComplaint  String?
+  status          CallStatus       @default(InProgress)
+  reportJson      Json?
+  summaryText     String?
+  triageFlag      TriageFlag       @default(ROUTINE)
+  conversations   Message[]
+  createdAt       DateTime         @default(now())
+}
+
+model Message {
+  id            String      @id @default(uuid())
+  message       String
+  type          MessageType
+  healthCallId  String
+  healthCall    HealthCall  @relation(fields: [healthCallId], references: [id])
+  createdAt     DateTime    @default(now())
+}
+
+enum MessageType {
+  User
+  Assistant
+}
+
+enum TriageFlag {
+  ROUTINE
+  ATTENTION
+  URGENT
+  EMERGENCY
+  UNDETERMINED
+}
+
+enum CallStatus {
+  InProgress
+  Done
+}
